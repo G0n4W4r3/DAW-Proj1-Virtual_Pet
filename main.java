@@ -1,6 +1,7 @@
 import javax.swing.*;
 import javax.swing.text.*;
 import java.awt.*;
+import java.net.URL;
 import code.PetGame;
 
 public class main {
@@ -35,7 +36,7 @@ public class main {
     public static final String MSG_LOG_ATTACK_WIN = "%s ha guanyat la baralla! Atributs augmentats.";
     public static final String MSG_LOG_ATTACK_LOSE = "%s ha perdut la baralla :(";
     public static final String MSG_RIP_TEMPLATE = "<html><center>D.E.P.<br>%s<br>-<br>%s</center></html>";
-
+    
     public static final String APP_ICON_PATH = "source/collar.png";
     public static final String TOMBSTONE_PATH = "source/tombstone.png";
 
@@ -83,9 +84,12 @@ public class main {
         frame.setSize(300, 440);
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        ImageIcon appIcon = new ImageIcon(APP_ICON_PATH);
-        if (appIcon.getIconWidth() > 0) frame.setIconImage(appIcon.getImage());
+        
+        String iconPath = APP_ICON_PATH.startsWith("/") ? APP_ICON_PATH : "/" + APP_ICON_PATH;
+        URL iconURL = main.class.getResource(iconPath);
+        if (iconURL != null) {
+            frame.setIconImage(new ImageIcon(iconURL).getImage());
+        }
 
         rootContainer.add(createCreationPanel(), "CREATION");
         rootContainer.add(createGamePanel(), "GAME");
@@ -328,12 +332,21 @@ public class main {
     }
 
     private static void updateLabelImage(JLabel label, String path, int size) {
-        ImageIcon originalIcon = new ImageIcon(path);
-        if (originalIcon.getIconWidth() > 0) {
+        if (path == null || path.isEmpty()) {
+            label.setIcon(null);
+            return;
+        }
+
+        String resourcePath = path.startsWith("/") ? path : "/" + path;
+        URL imgURL = main.class.getResource(resourcePath);
+
+        if (imgURL != null) {
+            ImageIcon originalIcon = new ImageIcon(imgURL);
             Image scaledImage = originalIcon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH);
             label.setIcon(new ImageIcon(scaledImage));
         } else {
             label.setIcon(null);
+            System.err.println("Recurso de imagen no encontrado: " + resourcePath);
         }
     }
 
